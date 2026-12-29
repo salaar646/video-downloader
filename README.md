@@ -58,7 +58,17 @@ python3 -m venv .venv
 
 Check `/api/status` on the printed address for an idle response before the first job. To test just the Pages version, run `python3 -m http.server 3765 --bind 127.0.0.1 --directory docs`. The test suite generates a one-second synthetic clip locally and checks the MP4 and MP3 streams with ffprobe. It checks YouTube routing offline. Live site availability depends on your network and the provider.
 
-In GitHub **Settings → Pages**, choose **Deploy from a branch**, `main` and `/docs`. Pushes to that directory update the website. Desktop users can download a new ZIP from the repository. No GitHub Actions runner is used to process media.
+GitHub Pages serves the root of the `gh-pages` branch. That branch contains only the contents of `main:docs`. Desktop users get the full `main` ZIP. No GitHub Actions runner processes media.
+
+To publish a website change after testing and pushing `main`, run the commands below from a clean, up-to-date `main` checkout. Check the Pages branch for independent edits before publishing. These commands create a new Pages commit without switching branches.
+
+```sh
+git fetch origin gh-pages
+parent=$(git rev-parse FETCH_HEAD)
+tree=$(git rev-parse HEAD:docs)
+page=$(git commit-tree "$tree" -p "$parent" -m "Publish Dropframe from $(git rev-parse --short HEAD)")
+git push origin "$page":refs/heads/gh-pages
+```
 
 ## Credits
 
